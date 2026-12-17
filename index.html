@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b4d">
+<title>Food Cost Manager – Prototipo</title>
+<style>
+:root{--navy:#172b4d;--blue:#2457a7;--bg:#f4f6fa;--line:#e1e6ef;--muted:#667085;--green:#147d54}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182230;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:22px 18px 18px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#d4deed;font-size:13px}
+main{max-width:900px;margin:auto;padding:16px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 16px}
+.tabs button{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 14px;white-space:nowrap;color:#344054;font-weight:600}
+.tabs button.active{background:var(--blue);color:white;border-color:var(--blue)}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:#475467;font-weight:650;margin-bottom:5px}
+input,select{width:100%;padding:11px;border:1px solid #cfd6e2;border-radius:9px;font:inherit;background:white;color:#182230}
+button.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:12px 15px;font-weight:700;margin-top:12px}
+button.danger{background:#fff0f0;color:#b42318;border:1px solid #ffd1d1;border-radius:8px;padding:7px 10px}
+button.small{background:white;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+.stat{background:#f7f9fc;border-radius:10px;padding:13px}.stat small{color:var(--muted);display:block}.stat strong{font-size:22px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650}
+.result{background:#eef6ff;border:1px solid #cfe2ff;border-radius:12px;padding:14px;margin-top:12px}
+.result strong{font-size:25px;color:var(--blue)}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.hidden{display:none!important}
+@media(max-width:520px){.grid{grid-template-columns:1fr}main{padding:12px}header{padding:18px 14px}}
+</style>
+</head>
+<body>
+<header><h1>Food Cost Manager</h1><p>Prototipo iniziale · Gestione ingredienti e ricette</p></header>
+<main>
+<div class="panel" style="background:#fff9e8;border-color:#f1dfaa">
+<strong>Versione di prova</strong>
+<p class="note" style="margin:5px 0 0">I dati vengono salvati soltanto in questo browser e su questo dispositivo. Non è ancora un servizio online multiutente: non inserire dati riservati o informazioni di pagamento.</p>
+</div>
+<nav class="tabs">
+<button class="active" data-tab="dash">Riepilogo</button>
+<button data-tab="ingredients">Ingredienti</button>
+<button data-tab="recipes">Ricette</button>
+<button data-tab="calculator">Calcolatore</button>
+</nav>
+<section id="dash" class="tab">
+<div class="grid">
+<div class="stat"><small>Ingredienti salvati</small><strong id="countIng">0</strong></div>
+<div class="stat"><small>Ricette salvate</small><strong id="countRec">0</strong></div>
+</div>
+<div class="panel" style="margin-top:14px"><h2>Benvenuto</h2><p class="note">Comincia inserendo gli ingredienti con il loro costo unitario. Poi crea una ricetta scegliendo gli ingredienti e indicando la quantità usata. Il sistema calcolerà il costo della porzione e il prezzo suggerito in base al Food Cost obiettivo.</p></div>
+<div class="panel"><h3>Come viene calcolato il prezzo</h3><p class="note">Prezzo netto suggerito = costo ingredienti per porzione ÷ Food Cost obiettivo. L'IVA viene aggiunta separatamente. Il risultato non rappresenta l'utile: personale, affitto, utenze e altri costi vanno analizzati a parte.</p></div>
+</section>
+<section id="ingredients" class="tab hidden">
+<div class="panel"><h2>Nuovo ingrediente</h2>
+<div class="grid">
+<div><label for="ingName">Nome ingrediente</label><input id="ingName" placeholder="Es. Mozzarella"></div>
+<div><label for="ingUnit">Unità di acquisto</label><select id="ingUnit"><option value="kg">kg</option><option value="g">g</option><option value="l">litro</option><option value="ml">ml</option><option value="pz">pezzo</option></select></div>
+<div><label for="ingPrice">Prezzo pagato (€)</label><input id="ingPrice" type="number" min="0" step="0.01" placeholder="Es. 8,50"></div>
+<div><label for="ingQty">Quantità acquistata</label><input id="ingQty" type="number" min="0.001" step="any" value="1"></div>
+</div>
+<button class="primary" id="addIng">Salva ingrediente</button>
+<p class="note">Inserisci il prezzo e la quantità riferiti alla stessa unità scelta. Esempio: 8,50 € per 1 kg.</p>
+</div>
+<div class="panel"><h2>Archivio ingredienti</h2><div id="ingredientList" class="empty">Nessun ingrediente inserito.</div></div>
+</section>
+<section id="recipes" class="tab hidden">
+<div class="panel"><h2>Crea una ricetta</h2>
+<div><label for="recName">Nome piatto</label><input id="recName" placeholder="Es. Pasta al pomodoro"></div>
+<div class="grid" style="margin-top:10px">
+<div><label for="recPortions">Numero porzioni prodotte</label><input id="recPortions" type="number" min="1" step="1" value="1"></div>
+<div><label for="recTarget">Food Cost obiettivo (%)</label><input id="recTarget" type="number" min="1" max="100" step="1" value="30"></div>
+</div>
+<h3 style="margin-top:16px">Ingredienti della ricetta</h3>
+<div class="grid">
+<div><label for="recIngredient">Ingrediente</label><select id="recIngredient"><option value="">Prima salva un ingrediente</option></select></div>
+<div><label for="recAmount">Quantità utilizzata (g/ml/pezzi)</label><input id="recAmount" type="number" min="0.001" step="any" placeholder="Es. 100"></div>
+</div>
+<button class="small" id="addLine">Aggiungi ingrediente alla ricetta</button>
+<div id="draftLines" class="empty">Nessun ingrediente aggiunto.</div>
+<button class="primary" id="saveRecipe">Salva ricetta</button>
+</div>
+<div class="panel"><h2>Ricette salvate</h2><div id="recipeList" class="empty">Nessuna ricetta salvata.</div></div>
+</section>
+<section id="calculator" class="tab hidden">
+<div class="panel"><h2>Calcolatore rapido</h2>
+<div class="grid">
+<div><label for="quickCost">Costo ingredienti per porzione (€)</label><input id="quickCost" type="number" min="0" step="0.01" value="2.40"></div>
+<div><label for="quickFc">Food Cost obiettivo (%)</label><input id="quickFc" type="number" min="1" max="100" value="30"></div>
+<div><label for="quickVat">IVA (%)</label><select id="quickVat"><option value="10">10%</option><option value="22">22%</option><option value="4">4%</option><option value="0">0%</option></select></div>
+</div>
+<div class="result"><div class="note">Prezzo suggerito IVA inclusa</div><strong id="quickResult">8,80 €</strong><p class="note" id="quickDetail"></p></div>
+</div>
+</section>
+<p class="note" style="text-align:center;padding:8px">Food Cost Manager · Prototipo 0.1</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let ingredients=JSON.parse(localStorage.getItem('fcm_ingredients')||'[]');
+let recipes=JSON.parse(localStorage.getItem('fcm_recipes')||'[]');
+let draft=[];
+const money=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n);
+function save(){localStorage.setItem('fcm_ingredients',JSON.stringify(ingredients));localStorage.setItem('fcm_recipes',JSON.stringify(recipes));render()}
+function unitFactor(u){return ['kg','l'].includes(u)?1000:1}
+function baseUnit(u){return ({kg:'g',g:'g',l:'ml',ml:'ml',pz:'pz'})[u]}
+function unitCost(i){return Number(i.price)/(Number(i.qty)*unitFactor(i.unit))}
+function render(){
+ $('countIng').textContent=ingredients.length;$('countRec').textContent=recipes.length;
+ $('ingredientList').innerHTML=ingredients.length?'<table><thead><tr><th>Ingrediente</th><th>Costo unitario</th><th></th></tr></thead><tbody>'+ingredients.map(i=>`<tr><td>${esc(i.name)}<br><span class="note">${i.qty} ${i.unit} acquistati</span></td><td>${money(unitCost(i))} / ${baseUnit(i.unit)}</td><td><button class="danger" onclick="deleteIng('${i.id}')">Elimina</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">Nessun ingrediente inserito.</div>';
+ $('recIngredient').innerHTML=ingredients.length?ingredients.map(i=>`<option value="${i.id}">${esc(i.name)} (${baseUnit(i.unit)})</option>`).join(''):'<option value="">Prima salva un ingrediente</option>';
+ $('recipeList').innerHTML=recipes.length?recipes.map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><strong>${esc(r.name)}</strong><div class="note">${r.portions} porzioni · Costo/porzione ${money(r.cost/r.portions)} · Food Cost ${r.fc}%</div><strong style="color:var(--blue)">${money(r.price*(1+r.vat/100))} IVA inclusa</strong> <button class="danger" onclick="deleteRec('${r.id}')">Elimina</button></div>`).join(''):'<div class="empty">Nessuna ricetta salvata.</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.deleteIng=id=>{if(recipes.some(r=>r.lines.some(l=>l.id===id))){alert('Ingrediente usato in una ricetta: elimina prima la ricetta.')}else{ingredients=ingredients.filter(i=>i.id!==id);save()}};
+window.deleteRec=id=>{recipes=recipes.filter(r=>r.id!==id);save()};
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
+$('addIng').onclick=()=>{let name=$('ingName').value.trim(),price=Number($('ingPrice').value),qty=Number($('ingQty').value),unit=$('ingUnit').value;if(!name||price<=0||qty<=0){alert('Inserisci nome, prezzo e quantità validi.');return}ingredients.push({id:('id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),name,price,qty,unit});$('ingName').value='';$('ingPrice').value='';$('ingQty').value='1';save()};
+$('addLine').onclick=()=>{let id=$('recIngredient').value,amount=Number($('recAmount').value),i=ingredients.find(x=>x.id===id);if(!i||amount<=0){alert('Seleziona un ingrediente e inserisci una quantità valida.');return}draft.push({id,name:i.name,amount,unit:baseUnit(i.unit),cost:unitCost(i)*amount});$('recAmount').value='';renderDraft()};
+function renderDraft(){$('draftLines').innerHTML=draft.length?'<table><thead><tr><th>Ingrediente</th><th>Quantità</th><th>Costo</th></tr></thead><tbody>'+draft.map(l=>`<tr><td>${esc(l.name)}</td><td>${l.amount} ${l.unit}</td><td>${money(l.cost)}</td></tr>`).join('')+'</tbody></table><p><strong>Costo totale ricetta: ${money(draft.reduce((s,l)=>s+l.cost,0))}</strong></p><button class="small" id="clearDraft">Svuota ingredienti</button>':'<div class="empty">Nessun ingrediente aggiunto.</div>';let c=$('clearDraft');if(c)c.onclick=()=>{draft=[];renderDraft()}}
+$('saveRecipe').onclick=()=>{let name=$('recName').value.trim(),portions=Number($('recPortions').value),fc=Number($('recTarget').value);if(!name||!draft.length||portions<1||fc<=0||fc>100){alert('Completa nome, ingredienti, porzioni e Food Cost (1–100%).');return}let cost=draft.reduce((s,l)=>s+l.cost,0),price=(cost/portions)/(fc/100);recipes.push({id:('id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),name,portions,fc,cost,price,vat:10,lines:[...draft]});draft=[];$('recName').value='';renderDraft();save();alert('Ricetta salvata. Per ora l’IVA della ricetta è impostata al 10%; verifica sempre l’aliquota corretta.')};
+function calc(){let c=Number($('quickCost').value),f=Number($('quickFc').value),v=Number($('quickVat').value);if(c>=0&&f>0&&f<=100){let net=c/(f/100),gross=net*(1+v/100);$('quickResult').textContent=money(gross);$('quickDetail').textContent='Prezzo netto: '+money(net)+' · IVA: '+money(gross-net)+' · Costo ingredienti: '+money(c)}else{$('quickResult').textContent='—';$('quickDetail').textContent='Inserisci valori validi.'}}
+['quickCost','quickFc','quickVat'].forEach(id=>$(id).addEventListener('input',calc));
+render();calc();
+</script>
+</body></html>
